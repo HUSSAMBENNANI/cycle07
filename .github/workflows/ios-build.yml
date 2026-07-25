@@ -7,7 +7,7 @@ on:
 
 jobs:
   build-ios:
-    runs-on: macos-14
+    runs-on: macos-latest
 
     steps:
       - name: Checkout Code
@@ -18,32 +18,21 @@ jobs:
         with:
           node-version: 20
 
-      - name: Install Dependencies & Build App
+      - name: Install Dependencies & Sync Capacitor
         run: |
           npm install
           npm run build
           npx cap sync ios
 
-      - name: Resolve Swift Package Dependencies
+      - name: Archive Xcode Project
         run: |
           cd ios/App
-          xcodebuild -resolvePackageDependencies -workspace App.xcworkspace -scheme App || true
+          xcodebuild -workspace App.xcworkspace -scheme App -sdk iphoneos -configuration Release -archivePath build/App.xcarchive archive CODE_SIGNING_ALLOWED=NO CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO
 
-      - name: Build iOS Xcode Project
-        run: |
-          cd ios/App
-          xcodebuild -workspace App.xcworkspace -scheme App -sdk iphoneos -configuration Release -derivedDataPath build CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO -destination 'generic/platform=iOS' || true
-          
-          if [ ! -d "build/Build/Products/Release-iphoneos/App.app" ]; then
-            xcodebuild -project App.xcodeproj -target App -sdk iphoneos -configuration Release -derivedDataPath build CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO || true
-          fi
-
-      - name: Package IPA
+      - name: Package IPA File
         run: |
           mkdir -p build/Payload
-          APP_PATH=$(find ios/App/build -name "*.app" -type d | head -n 1)
-          echo "Found App at: $APP_PATH"
-          cp -r "$APP_PATH" build/Payload/
+          cp -r ios/App/build/App.xcarchive/Products/Applications/App.app build/Payload/
           cd build
           zip -r Cycle07-App.ipa Payload
 
