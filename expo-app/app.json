@@ -1,0 +1,31 @@
+{
+  "expo": {
+    "name": "Cycle 07",
+    "slug": "cycle07-app",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "ios": {
+      "bundleIdentifier": "com.cycle07.app",
+      "supportsTablet": true,
+      "infoPlist": {
+        "NSCameraUsageDescription": "Cycle 07 needs access to camera",
+        "NSPhotoLibraryUsageDescription": "Cycle 07 needs access to photo library"
+      }
+    },
+    "android": {
+      "package": "com.cycle07.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#6D35D5",
+        "foregroundImage": "./assets/icon.png"
+      }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "1c143830-362a-4b38-a748-a91ea34b8446"
+      }
+    },
+    "owner": "hussam20002000"
+  }
+}
